@@ -302,9 +302,187 @@ export default function App() {
       budget: 23000000,
       spent: 14000000,
       progress: 60,
-      status: 'On Schedule',
       description: 'Boutique Shopping Mall and Food Court Commercial Complex.',
     },
+  ]);
+
+  // Daily Material Log State for Project Tracking
+  const [dailyMaterialLogs, setDailyMaterialLogs] = useState([
+    {
+      id: 'DML-9001',
+      projectId: 'PRJ-101',
+      siteName: 'Skyline Tower Site',
+      date: '2026-08-13',
+      engineer: 'Amit Deshmukh',
+      materialCode: 'MAT-101',
+      materialName: 'OPC 53 Grade Cement',
+      category: 'Raw Materials',
+      unit: 'Bags',
+      openingBalance: 1200,
+      inwardReceived: 350,
+      consumed: 300,
+      wastage: 10,
+      closingBalance: 1240,
+      reorderLevel: 200,
+      supplier: 'Ultratech Cement Ltd',
+      futureRequirement: '500 Bags required for 5th slab pour next Tuesday',
+      remarks: 'Cement inward received via Truck MH-12-AB-9921. Shuttering ready.'
+    },
+    {
+      id: 'DML-9002',
+      projectId: 'PRJ-101',
+      siteName: 'Skyline Tower Site',
+      date: '2026-08-14',
+      engineer: 'Amit Deshmukh',
+      materialCode: 'MAT-101',
+      materialName: 'OPC 53 Grade Cement',
+      category: 'Raw Materials',
+      unit: 'Bags',
+      openingBalance: 1240, // Carried over from yesterday's closing
+      inwardReceived: 200,
+      consumed: 190,
+      wastage: 0,
+      closingBalance: 1250,
+      reorderLevel: 200,
+      supplier: 'Ultratech Cement Ltd',
+      futureRequirement: '600 Bags needed for 6th slab RCC casting',
+      remarks: 'Poured 190 bags for column casting today.'
+    },
+    {
+      id: 'DML-9003',
+      projectId: 'PRJ-101',
+      siteName: 'Skyline Tower Site',
+      date: '2026-08-13',
+      engineer: 'Amit Deshmukh',
+      materialCode: 'MAT-102',
+      materialName: 'TMT Steel Bars (12mm FE550)',
+      category: 'Raw Materials',
+      unit: 'Tons',
+      openingBalance: 40,
+      inwardReceived: 10,
+      consumed: 5,
+      wastage: 0,
+      closingBalance: 45,
+      reorderLevel: 10,
+      supplier: 'Tata Tiscon Steel',
+      futureRequirement: '15 Tons 12mm TMT required for beam reinforcement',
+      remarks: 'Beam tying in progress.'
+    },
+    {
+      id: 'DML-9004',
+      projectId: 'PRJ-101',
+      siteName: 'Skyline Tower Site',
+      date: '2026-08-14',
+      engineer: 'Amit Deshmukh',
+      materialCode: 'MAT-102',
+      materialName: 'TMT Steel Bars (12mm FE550)',
+      category: 'Raw Materials',
+      unit: 'Tons',
+      openingBalance: 45, // Carried over from yesterday
+      inwardReceived: 0,
+      consumed: 8,
+      wastage: 1,
+      closingBalance: 36,
+      reorderLevel: 10,
+      supplier: 'Tata Tiscon Steel',
+      futureRequirement: '20 Tons TMT steel required by 20th August',
+      remarks: 'Steel bending completed for 6th floor.'
+    },
+    {
+      id: 'DML-9005',
+      projectId: 'PRJ-102',
+      siteName: 'Metro Bridge Site',
+      date: '2026-08-14',
+      engineer: 'Rakesh Verma',
+      materialCode: 'MAT-103',
+      materialName: 'Coarse River Sand',
+      category: 'Raw Materials',
+      unit: 'Brass',
+      openingBalance: 60,
+      inwardReceived: 40,
+      consumed: 20,
+      wastage: 0,
+      closingBalance: 80,
+      reorderLevel: 100,
+      supplier: 'Sahyadri Sand Mining Co.',
+      futureRequirement: '120 Brass river sand needed for Pier 5 concrete mix',
+      remarks: 'Low stock warning! Order placement recommended.'
+    },
+    {
+      id: 'DML-9006',
+      projectId: 'PRJ-103',
+      siteName: 'Green Valley Residential Site',
+      date: '2026-08-14',
+      engineer: 'Sneha Kulkarni',
+      materialCode: 'MAT-104',
+      materialName: 'Red Clay Bricks (Class 1)',
+      category: 'Raw Materials',
+      unit: 'Pieces',
+      openingBalance: 20000,
+      inwardReceived: 8000,
+      consumed: 3000,
+      wastage: 500,
+      closingBalance: 24500,
+      reorderLevel: 5000,
+      supplier: 'Maharashtra Brick Kilns',
+      futureRequirement: '15,000 Bricks required for Block C internal masonry',
+      remarks: 'Masonry work on Block B 3rd floor underway.'
+    }
+  ]);
+
+  // Material Requisitions State for Admin Approval Workflow
+  const [materialRequisitions, setMaterialRequisitions] = useState([
+    {
+      id: 'REQ-501',
+      projectId: 'PRJ-101',
+      siteName: 'Skyline Tower Site',
+      materialName: 'OPC 53 Grade Cement',
+      quantity: 500,
+      unit: 'Bags',
+      requestedBy: 'Amit Deshmukh (Site Incharge)',
+      requestedDate: '2026-08-14',
+      urgency: 'High (Required for 6th Slab Pour)',
+      status: 'Pending Approval',
+      notes: 'Current stock is 1,250 bags; 6th floor slab casting scheduled for next Tuesday requires 500 bags reserve.'
+    },
+    {
+      id: 'REQ-502',
+      projectId: 'PRJ-102',
+      siteName: 'Metro Bridge Site',
+      materialName: 'Coarse River Sand',
+      quantity: 120,
+      unit: 'Brass',
+      requestedBy: 'Rakesh Verma (Site Incharge)',
+      requestedDate: '2026-08-14',
+      urgency: 'Critical (Stock below reorder level)',
+      status: 'Pending Approval',
+      notes: 'Pier 5 concrete mix preparation needs 120 Brass river sand urgently.'
+    },
+    {
+      id: 'REQ-503',
+      projectId: 'PRJ-103',
+      siteName: 'Green Valley Residential Site',
+      materialName: 'Red Clay Bricks (Class 1)',
+      quantity: 10000,
+      unit: 'Pieces',
+      requestedBy: 'Sneha Kulkarni (Site Engineer)',
+      requestedDate: '2026-08-13',
+      urgency: 'Medium',
+      status: 'Approved',
+      notes: 'Approved by Head Admin for Block C internal masonry.'
+    }
+  ]);
+
+  // Project Engineering Milestones State (Shared between Admin creation & Site Incharge completion)
+  const [projectMilestones, setProjectMilestones] = useState([
+    { id: 'MS-101', projectId: 'PRJ-101', title: 'Excavation & Footing Shoring', stage: 'Foundation', targetDate: '2025-05-30', status: 'Completed', createdBy: 'Admin' },
+    { id: 'MS-102', projectId: 'PRJ-101', title: 'Basement RCC Foundations', stage: 'Substructure', targetDate: '2025-08-15', status: 'Completed', createdBy: 'Admin' },
+    { id: 'MS-103', projectId: 'PRJ-101', title: 'Superstructure Slab (Floors 1-12)', stage: 'Superstructure', targetDate: '2025-12-20', status: 'Completed', createdBy: 'Admin' },
+    { id: 'MS-104', projectId: 'PRJ-101', title: 'Brickwork & External Plastering', stage: 'Masonry', targetDate: '2026-03-31', status: 'In Progress', createdBy: 'Admin' },
+    { id: 'MS-105', projectId: 'PRJ-101', title: 'MEP Electrical & Plumbing Installation', stage: 'Services', targetDate: '2026-06-15', status: 'Pending', createdBy: 'Admin' },
+    { id: 'MS-106', projectId: 'PRJ-101', title: 'Exterior Glass Façade & Handover', stage: 'Finishing', targetDate: '2026-08-31', status: 'Pending', createdBy: 'Admin' },
+    { id: 'MS-201', projectId: 'PRJ-102', title: 'Piling & Pier Cap Casting', stage: 'Foundation', targetDate: '2025-10-15', status: 'Completed', createdBy: 'Admin' },
+    { id: 'MS-202', projectId: 'PRJ-102', title: 'Prestressed Girder Erection', stage: 'Superstructure', targetDate: '2026-04-30', status: 'In Progress', createdBy: 'Admin' },
   ]);
 
   const handleAddEmployee = (newEmp) => {
@@ -317,6 +495,40 @@ export default function App() {
 
   const handleAddProject = (newProj) => {
     setProjects((prev) => [newProj, ...prev]);
+  };
+
+  const handleAddDailyMaterialLog = (newLog) => {
+    setDailyMaterialLogs((prev) => [newLog, ...prev]);
+  };
+
+  const handleApproveRequisition = (reqId) => {
+    setMaterialRequisitions((prev) =>
+      prev.map((r) => (r.id === reqId ? { ...r, status: 'Approved' } : r))
+    );
+  };
+
+  const handleRejectRequisition = (reqId) => {
+    setMaterialRequisitions((prev) =>
+      prev.map((r) => (r.id === reqId ? { ...r, status: 'Rejected' } : r))
+    );
+  };
+
+  const handleAddRequisition = (newReq) => {
+    setMaterialRequisitions((prev) => [newReq, ...prev]);
+  };
+
+  const handleAddMilestone = (newMs) => {
+    setProjectMilestones((prev) => [...prev, newMs]);
+  };
+
+  const handleToggleMilestone = (msId) => {
+    setProjectMilestones((prev) =>
+      prev.map((ms) =>
+        ms.id === msId
+          ? { ...ms, status: ms.status === 'Completed' ? 'In Progress' : 'Completed' }
+          : ms
+      )
+    );
   };
 
   // ── Not logged in → show Login ──
@@ -415,8 +627,13 @@ export default function App() {
               path="/projects"
               element={
                 <ProjectDashboard
+                  user={user}
                   projects={projects}
                   setProjects={setProjects}
+                  dailyMaterialLogs={dailyMaterialLogs}
+                  materialRequisitions={materialRequisitions}
+                  onApproveRequisition={handleApproveRequisition}
+                  onRejectRequisition={handleRejectRequisition}
                 />
               }
             />
@@ -424,8 +641,13 @@ export default function App() {
               path="/projects/directory"
               element={
                 <ProjectDashboard
+                  user={user}
                   projects={projects}
                   setProjects={setProjects}
+                  dailyMaterialLogs={dailyMaterialLogs}
+                  materialRequisitions={materialRequisitions}
+                  onApproveRequisition={handleApproveRequisition}
+                  onRejectRequisition={handleRejectRequisition}
                 />
               }
             />
@@ -442,20 +664,39 @@ export default function App() {
               element={
                 <ProjectMilestones
                   projects={projects}
+                  projectMilestones={projectMilestones}
+                  onAddMilestone={handleAddMilestone}
+                  onToggleMilestone={handleToggleMilestone}
+                  user={user}
                 />
               }
             />
             <Route
               path="/projects/site-logs"
               element={
-                <ProjectSiteLogs />
+                <ProjectSiteLogs 
+                  user={user}
+                  dailyMaterialLogs={dailyMaterialLogs}
+                  onAddDailyMaterialLog={handleAddDailyMaterialLog}
+                  inventoryItems={inventoryItems}
+                  projects={projects}
+                />
               }
             />
             <Route
               path="/projects/:id"
               element={
                 <ProjectDetailView
+                  user={user}
                   projects={projects}
+                  dailyMaterialLogs={dailyMaterialLogs}
+                  onAddDailyMaterialLog={handleAddDailyMaterialLog}
+                  inventoryItems={inventoryItems}
+                  materialRequisitions={materialRequisitions}
+                  onAddRequisition={handleAddRequisition}
+                  projectMilestones={projectMilestones}
+                  onAddMilestone={handleAddMilestone}
+                  onToggleMilestone={handleToggleMilestone}
                 />
               }
             />

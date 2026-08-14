@@ -11,8 +11,8 @@
   --text-dark: #0F172A;
   --text-muted: #64748B;
   --border-color: #E2E8F0;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
 }
 
 body {
@@ -51,25 +51,31 @@ body {
   box-sizing: border-box;
 }
 
+.sidebar-profile-card,
 .profile-card {
   background-color: #F8FAFC;
   border-radius: 16px;
-  padding: 14px;
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   border: 1px solid #F1F5F9;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .profile-card-avatar {
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 8px;
+  margin: 0 auto 10px auto;
+  display: block;
   box-shadow: var(--shadow-sm);
-  border: 2px solid var(--primary);
+  border: 2.5px solid var(--primary);
+  flex-shrink: 0;
 }
 
 .profile-card-name {
@@ -77,6 +83,7 @@ body {
   font-weight: 700;
   color: var(--text-dark);
   margin: 0 0 2px 0;
+  text-align: center;
 }
 
 .profile-card-subtitle {
@@ -84,6 +91,7 @@ body {
   color: var(--text-muted);
   margin: 0;
   font-weight: 500;
+  text-align: center;
 }
 
 .nav-menu {
@@ -788,13 +796,30 @@ body {
 .modal-container {
   background-color: #FFFFFF;
   border-radius: 20px;
-  max-width: 560px;
+  max-width: 580px;
   width: 100%;
-  padding: 24px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.modal-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-container::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 999px;
+}
+
+.modal-container::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
 }
 
 .modal-header {
@@ -895,7 +920,7 @@ body {
 .leave-progress-track {
   height: 6px;
   width: 100%;
-  background-color: rgba(0,0,0,0.06);
+  background-color: rgba(0, 0, 0, 0.06);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -905,9 +930,17 @@ body {
   border-radius: 999px;
 }
 
-.cl-bar { background-color: #D97706; }
-.pl-bar { background-color: #4F46E5; }
-.sl-bar { background-color: #DC2626; }
+.cl-bar {
+  background-color: #D97706;
+}
+
+.pl-bar {
+  background-color: #4F46E5;
+}
+
+.sl-bar {
+  background-color: #DC2626;
+}
 
 .leave-used-text {
   font-size: 11px;

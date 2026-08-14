@@ -30,7 +30,10 @@ import {
   ShoppingCart,
   Receipt,
   UserCheck,
-  User
+  User,
+  FileSpreadsheet,
+  Layers,
+  CheckCircle2
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -77,9 +80,9 @@ export default function Sidebar() {
   // Project Sub Nav Items - Shown ONLY inside /projects module
   const projectSubNavItems = [
     { id: 'proj-list', path: '/projects', altPath: '/projects/directory', name: 'Projects Directory', icon: MapPin },
-    { id: 'proj-add', path: '/projects/add-project', name: 'Add New Project', icon: PlusCircle },
-    { id: 'proj-milestones', path: '/projects/milestones', name: 'Milestone Tracking', icon: CheckSquare },
-    { id: 'proj-logs', path: '/projects/site-logs', name: 'Daily Site Logs', icon: ListTodo },
+    { id: 'proj-materials', path: '/projects/site-logs', altPath: '/projects/daily-materials', name: 'Daily Material Register', icon: FileSpreadsheet },
+    { id: 'proj-resources', path: '/projects/PRJ-101', altPath: '/projects/allocated-resources', name: 'Allocated Resources', icon: Layers },
+    { id: 'proj-milestones', path: '/projects/milestones', name: 'Engineering Milestones', icon: CheckCircle2 },
   ];
 
   const purchaseSubNavItems = [
@@ -102,7 +105,7 @@ export default function Sidebar() {
     <aside className="sidebar">
       {/* Profile Card */}
       <div 
-        className="profile-card" 
+        className="sidebar-profile-card" 
         style={{ cursor: 'pointer' }}
         onClick={() => navigate('/my-profile')}
         title="View My Profile"

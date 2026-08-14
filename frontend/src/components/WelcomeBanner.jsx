@@ -13,7 +13,7 @@ export default function WelcomeBanner() {
     <div style={{
       background: 'linear-gradient(135deg, #00BBA7 0%, #008781 40%, #3B4CB8 100%)',
       borderRadius: '20px',
-      padding: '28px 32px',
+      padding: '20px 25px',
       color: '#FFFFFF',
       display: 'flex',
       alignItems: 'center',

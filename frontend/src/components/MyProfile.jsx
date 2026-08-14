@@ -1,52 +1,77 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   User, 
   Mail, 
   Phone, 
   MapPin, 
-  Briefcase, 
   Calendar, 
-  ShieldCheck, 
-  Camera, 
+  Lock, 
   Save, 
   CheckCircle2, 
-  KeyRound, 
   Heart,
   Building,
-  BadgeCheck
+  BadgeAlert,
+  Pencil,
+  Trash2,
+  Upload,
+  Globe,
+  X
 } from 'lucide-react';
 import './MyProfile.css';
 
 export default function MyProfile() {
+  const fileInputRef = useRef(null);
+  
+  const [isEditing, setIsEditing] = useState(true);
+  const [savedSuccess, setSavedSuccess] = useState(false);
+  
   const [profile, setProfile] = useState({
-    id: 'EMP-001',
-    name: 'Amit Deshmukh',
-    email: 'amit.deshmukh@buildsure.com',
-    phone: '+91 98765 12345',
-    altPhone: '+91 98765 99901',
-    dob: '1990-04-12',
+    id: 'AE013',
+    name: 'Prathamesh Pradip Alwale',
+    email: 'prathamesh.alwale28@gmail.com',
+    phoneCode: '+91',
+    phone: '8767227125',
     gender: 'Male',
-    department: 'Engineering',
-    designation: 'Site Engineer',
-    salary: '₹95,000 / month',
-    bloodGroup: 'O+',
-    address: 'Flat 302, Sai Heights, Kothrud, Pune',
-    joinDate: '15 Mar 2022',
-    status: 'Full-time',
-    emergencyContactName: 'Suresh Deshmukh',
-    emergencyContactRelation: 'Father',
-    emergencyContactPhone: '+91 98220 11223',
+    bloodGroup: 'B+',
+    dob: '2004-04-28',
+    city: 'Nashik',
+    address: 'Flat no 03 Khare Sadan, Pooja Co. Operative Housing Society, Umamaheshwar lane, Ravivar Peth, Nashik-422001.',
+    instagram: 'https://instagram.com/username',
+    youtube: 'https://youtube.com/@channel',
+    portfolio: 'https://yourwebsite.com',
+    linkedin: 'https://linkedin.com/in/username',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
 
-  const [savedSuccess, setSavedSuccess] = useState(false);
-  const [activeTab, setActiveTab] = useState('personal'); // 'personal' | 'work' | 'security'
-
   const handleChange = (field, value) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleImageClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        setProfile((prev) => ({ ...prev, avatar: uploadEvent.target.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    setProfile((prev) => ({ ...prev, avatar: null }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleSave = (e) => {
@@ -57,362 +82,372 @@ export default function MyProfile() {
     }, 4000);
   };
 
+  const handleCancel = () => {
+    setSavedSuccess(false);
+  };
+
   return (
-    <div className="my-profile-wrapper">
-      {/* Page Header */}
-      <div className="profile-page-header">
-        <div>
-          <div className="profile-breadcrumb">
-            <span>Dashboard</span>
-            <span className="breadcrumb-divider">/</span>
-            <span className="breadcrumb-active">My Profile</span>
+    <div className="my-profile-container">
+      {/* Hidden File Input */}
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        accept="image/*" 
+        style={{ display: 'none' }} 
+      />
+
+      {/* Header Bar */}
+      <div className="profile-header-row">
+        <div className="profile-header-title-group">
+          <div className="profile-header-icon-badge">
+            <User size={20} color="#FFFFFF" />
           </div>
-          <h1 className="profile-page-title">My Profile & Account Settings</h1>
+          <div>
+            <h1 className="profile-header-title">My Profile</h1>
+            <p className="profile-header-subtitle">Manage your personal information</p>
+          </div>
         </div>
 
-        <div className="header-meta-chip">
-          <BadgeCheck size={16} color="#00A389" />
-          <span>Verified Employee Account</span>
-        </div>
+        <button 
+          type="button" 
+          className="btn-edit-profile"
+          onClick={() => setIsEditing(!isEditing)}
+        >
+          <Pencil size={14} /> Edit Profile
+        </button>
       </div>
 
-      {/* Top Profile Hero Card */}
-      <div className="profile-hero-card">
-        <div className="profile-hero-banner"></div>
-        <div className="profile-hero-body">
-          <div className="profile-avatar-container">
-            <img 
-              src={profile.avatar} 
-              alt={profile.name} 
-              className="profile-avatar-img"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.name)}&background=00A389&color=fff&size=128`;
-              }}
-            />
-            <label className="avatar-edit-badge" title="Change Avatar URL">
-              <Camera size={14} color="#FFFFFF" />
-              <input 
-                type="text" 
-                style={{ display: 'none' }}
-                onClick={() => {
-                  const url = prompt('Enter image URL for avatar:', profile.avatar);
-                  if (url) handleChange('avatar', url);
-                }}
-              />
-            </label>
-          </div>
-
-          <div className="profile-hero-details">
-            <div className="profile-hero-name-row">
-              <h2>{profile.name}</h2>
-              <span className="status-pill status-active">{profile.status}</span>
-            </div>
-            <p className="profile-hero-sub">
-              <Briefcase size={14} /> {profile.designation} &bull; <Building size={14} /> {profile.department} &bull; ID: <strong>{profile.id}</strong>
-            </p>
-          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="profile-tabs-bar">
-          <button 
-            className={`profile-tab-btn ${activeTab === 'personal' ? 'active' : ''}`}
-            onClick={() => setActiveTab('personal')}
-          >
-            <User size={15} /> Personal Details
-          </button>
-          <button 
-            className={`profile-tab-btn ${activeTab === 'work' ? 'active' : ''}`}
-            onClick={() => setActiveTab('work')}
-          >
-            <Briefcase size={15} /> Employment Info
-          </button>
-          <button 
-            className={`profile-tab-btn ${activeTab === 'security' ? 'active' : ''}`}
-            onClick={() => setActiveTab('security')}
-          >
-            <ShieldCheck size={15} /> Password & Security
-          </button>
-        </div>
-      </div>
-
-      {/* Toast Alert */}
       {savedSuccess && (
         <div className="profile-toast-success">
           <CheckCircle2 size={20} color="#10B981" />
-          <span>Profile details updated successfully! Your account records are up to date.</span>
+          <span>Profile updated successfully!</span>
         </div>
       )}
 
-      {/* Main Form Content */}
-      <form onSubmit={handleSave} className="profile-form-card">
-        {activeTab === 'personal' && (
-          <div className="form-section">
-            <div className="section-title-group">
-              <h3>Personal & Contact Information</h3>
-              <p>Update your personal details, contact phone numbers, and address</p>
+      {/* Main Profile Content Card */}
+      <form onSubmit={handleSave} className="profile-card">
+        
+        {/* Profile Photo Section */}
+        <div className="profile-section">
+          <div className="section-label">
+            <User size={15} className="label-icon" /> Profile Photo
+          </div>
+          
+          <div className="photo-upload-row">
+            {/* Avatar Circle Container */}
+            <div 
+              className="photo-avatar-box" 
+              onClick={handleImageClick}
+              title="Click to upload profile photo"
+            >
+              {profile.avatar ? (
+                <img 
+                  src={profile.avatar} 
+                  alt={profile.name} 
+                  className="photo-avatar-img" 
+                />
+              ) : (
+                <div className="photo-avatar-placeholder">
+                  <svg 
+                    viewBox="0 0 24 24" 
+                    fill="currentColor" 
+                    className="person-svg-icon"
+                  >
+                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                  </svg>
+                </div>
+              )}
+              <div className="photo-avatar-overlay">
+                <Upload size={18} color="#FFFFFF" />
+              </div>
             </div>
 
-            <div className="form-grid-2">
-              <div className="form-group">
-                <label><User size={14} /> Full Name</label>
-                <input 
-                  type="text" 
-                  value={profile.name}
-                  onChange={(e) => handleChange('name', e.target.value)}
-                  className="profile-input"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label><Mail size={14} /> Official Email</label>
-                <input 
-                  type="email" 
-                  value={profile.email}
-                  onChange={(e) => handleChange('email', e.target.value)}
-                  className="profile-input"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label><Phone size={14} /> Primary Phone</label>
-                <input 
-                  type="tel" 
-                  value={profile.phone}
-                  onChange={(e) => handleChange('phone', e.target.value)}
-                  className="profile-input"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label><Phone size={14} /> Alternate Phone</label>
-                <input 
-                  type="tel" 
-                  value={profile.altPhone}
-                  onChange={(e) => handleChange('altPhone', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
-
-              <div className="form-group">
-                <label><Calendar size={14} /> Date of Birth</label>
-                <input 
-                  type="date" 
-                  value={profile.dob}
-                  onChange={(e) => handleChange('dob', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
-
-              <div className="form-group">
-                <label><User size={14} /> Gender</label>
-                <select 
-                  value={profile.gender}
-                  onChange={(e) => handleChange('gender', e.target.value)}
-                  className="profile-select"
+            {/* Photo Action Buttons */}
+            <div className="photo-actions-group">
+              <div className="photo-buttons-row">
+                <button 
+                  type="button" 
+                  className="btn-choose-photo" 
+                  onClick={handleImageClick}
                 >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label><Heart size={14} /> Blood Group</label>
-                <select 
-                  value={profile.bloodGroup}
-                  onChange={(e) => handleChange('bloodGroup', e.target.value)}
-                  className="profile-select"
+                  <User size={14} /> Choose Photo
+                </button>
+                <button 
+                  type="button" 
+                  className="btn-remove-photo" 
+                  onClick={handleRemovePhoto}
                 >
-                  <option value="A+">A+</option>
-                  <option value="A-">A-</option>
-                  <option value="B+">B+</option>
-                  <option value="B-">B-</option>
-                  <option value="O+">O+</option>
-                  <option value="O-">O-</option>
-                  <option value="AB+">AB+</option>
-                  <option value="AB-">AB-</option>
-                </select>
+                  <Trash2 size={14} /> Remove
+                </button>
               </div>
-
-              <div className="form-group full-width">
-                <label><MapPin size={14} /> Residential Address</label>
-                <textarea 
-                  rows={3}
-                  value={profile.address}
-                  onChange={(e) => handleChange('address', e.target.value)}
-                  className="profile-textarea"
-                />
-              </div>
-            </div>
-
-            <div className="section-divider"></div>
-
-            <div className="section-title-group">
-              <h3>Emergency Contact Details</h3>
-              <p>Person to contact in case of urgent medical or site emergency</p>
-            </div>
-
-            <div className="form-grid-3">
-              <div className="form-group">
-                <label>Contact Person Name</label>
-                <input 
-                  type="text" 
-                  value={profile.emergencyContactName}
-                  onChange={(e) => handleChange('emergencyContactName', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Relationship</label>
-                <input 
-                  type="text" 
-                  value={profile.emergencyContactRelation}
-                  onChange={(e) => handleChange('emergencyContactRelation', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Emergency Phone</label>
-                <input 
-                  type="tel" 
-                  value={profile.emergencyContactPhone}
-                  onChange={(e) => handleChange('emergencyContactPhone', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
+              <span className="photo-hint-text">Recommended: Square image, max 2MB</span>
             </div>
           </div>
-        )}
+        </div>
 
-        {activeTab === 'work' && (
-          <div className="form-section">
-            <div className="section-title-group">
-              <h3>Employment & Role Information</h3>
-              <p>Official organization records and designation credentials</p>
-            </div>
+        {/* Profile Info Form Grid */}
+        <div className="profile-form-grid">
+          
+          {/* Employee ID */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <BadgeAlert size={14} className="field-icon" /> Employee ID
+            </label>
+            <input 
+              type="text" 
+              value={profile.id}
+              onChange={(e) => handleChange('id', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
 
-            <div className="form-grid-2">
-              <div className="form-group">
-                <label><Briefcase size={14} /> Employee ID</label>
-                <input 
-                  type="text" 
-                  value={profile.id}
-                  disabled
-                  className="profile-input read-only"
-                />
-              </div>
+          {/* Full Name */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <User size={14} className="field-icon" /> Full Name
+            </label>
+            <input 
+              type="text" 
+              value={profile.name}
+              onChange={(e) => handleChange('name', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
 
-              <div className="form-group">
-                <label><Building size={14} /> Department</label>
-                <input 
-                  type="text" 
-                  value={profile.department}
-                  disabled
-                  className="profile-input read-only"
-                />
-              </div>
+          {/* Email */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <Mail size={14} className="field-icon" /> Email
+            </label>
+            <input 
+              type="email" 
+              value={profile.email}
+              onChange={(e) => handleChange('email', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
 
-              <div className="form-group">
-                <label><Briefcase size={14} /> Designation</label>
-                <input 
-                  type="text" 
-                  value={profile.designation}
-                  disabled
-                  className="profile-input read-only"
-                />
-              </div>
-
-              <div className="form-group">
-                <label><Calendar size={14} /> Date of Joining</label>
-                <input 
-                  type="text" 
-                  value={profile.joinDate}
-                  disabled
-                  className="profile-input read-only"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Employment Status</label>
-                <input 
-                  type="text" 
-                  value={profile.status}
-                  disabled
-                  className="profile-input read-only"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Base Compensation</label>
-                <input 
-                  type="text" 
-                  value={profile.salary}
-                  disabled
-                  className="profile-input read-only"
-                />
-              </div>
+          {/* Mobile Number */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <Phone size={14} className="field-icon" /> Mobile Number
+            </label>
+            <div className="phone-input-wrapper">
+              <span className="phone-prefix">{profile.phoneCode}</span>
+              <input 
+                type="tel" 
+                value={profile.phone}
+                onChange={(e) => handleChange('phone', e.target.value)}
+                className="profile-field-input phone-input"
+              />
             </div>
           </div>
-        )}
 
-        {activeTab === 'security' && (
-          <div className="form-section">
-            <div className="section-title-group">
-              <h3>Security & Password Management</h3>
-              <p>Update your account login credentials to keep your portal secure</p>
+          {/* Gender */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <User size={14} className="field-icon" /> Gender
+            </label>
+            <select 
+              value={profile.gender}
+              onChange={(e) => handleChange('gender', e.target.value)}
+              className="profile-field-select"
+            >
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          {/* Blood Group */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <Heart size={14} className="field-icon" /> Blood Group
+            </label>
+            <select 
+              value={profile.bloodGroup}
+              onChange={(e) => handleChange('bloodGroup', e.target.value)}
+              className="profile-field-select"
+            >
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+
+          {/* Date of Birth */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <Calendar size={14} className="field-icon" /> Date of Birth
+            </label>
+            <input 
+              type="date" 
+              value={profile.dob}
+              onChange={(e) => handleChange('dob', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
+
+          {/* City */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <Building size={14} className="field-icon" /> City
+            </label>
+            <input 
+              type="text" 
+              value={profile.city}
+              onChange={(e) => handleChange('city', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
+
+          {/* Address - Spans full width */}
+          <div className="form-field-group full-span">
+            <label className="field-label">
+              <MapPin size={14} className="field-icon" /> Address
+            </label>
+            <textarea 
+              rows={2}
+              value={profile.address}
+              onChange={(e) => handleChange('address', e.target.value)}
+              className="profile-field-textarea"
+            />
+          </div>
+
+          {/* Instagram */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="field-icon">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              Instagram
+            </label>
+            <input 
+              type="text" 
+              value={profile.instagram}
+              onChange={(e) => handleChange('instagram', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
+
+          {/* YouTube */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="field-icon">
+                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+              </svg>
+              YouTube
+            </label>
+            <input 
+              type="text" 
+              value={profile.youtube}
+              onChange={(e) => handleChange('youtube', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
+
+          {/* Portfolio */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <Globe size={14} className="field-icon" /> Portfolio
+            </label>
+            <input 
+              type="text" 
+              value={profile.portfolio}
+              onChange={(e) => handleChange('portfolio', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
+
+          {/* LinkedIn */}
+          <div className="form-field-group">
+            <label className="field-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="field-icon">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+              LinkedIn
+            </label>
+            <input 
+              type="text" 
+              value={profile.linkedin}
+              onChange={(e) => handleChange('linkedin', e.target.value)}
+              className="profile-field-input"
+            />
+          </div>
+
+        </div>
+
+        {/* Change Password Section */}
+        <div className="password-section">
+          <div className="password-section-header">
+            <Lock size={16} className="label-icon" />
+            <h3>Change Password</h3>
+          </div>
+
+          <div className="password-fields-grid">
+            <div className="form-field-group">
+              <label className="field-label">Current Password</label>
+              <input 
+                type="password" 
+                placeholder="Enter current password"
+                value={profile.currentPassword}
+                onChange={(e) => handleChange('currentPassword', e.target.value)}
+                className="profile-field-input"
+              />
             </div>
 
-            <div className="form-grid-1 max-w-lg">
-              <div className="form-group">
-                <label><KeyRound size={14} /> Current Password</label>
-                <input 
-                  type="password" 
-                  placeholder="Enter current password"
-                  value={profile.currentPassword}
-                  onChange={(e) => handleChange('currentPassword', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
+            <div className="form-field-group">
+              <label className="field-label">New Password</label>
+              <input 
+                type="password" 
+                placeholder="Enter new password"
+                value={profile.newPassword}
+                onChange={(e) => handleChange('newPassword', e.target.value)}
+                className="profile-field-input"
+              />
+            </div>
 
-              <div className="form-group">
-                <label><KeyRound size={14} /> New Password</label>
-                <input 
-                  type="password" 
-                  placeholder="Enter new password (min. 8 chars)"
-                  value={profile.newPassword}
-                  onChange={(e) => handleChange('newPassword', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
-
-              <div className="form-group">
-                <label><KeyRound size={14} /> Confirm New Password</label>
-                <input 
-                  type="password" 
-                  placeholder="Confirm new password"
-                  value={profile.confirmPassword}
-                  onChange={(e) => handleChange('confirmPassword', e.target.value)}
-                  className="profile-input"
-                />
-              </div>
+            <div className="form-field-group">
+              <label className="field-label">Confirm Password</label>
+              <input 
+                type="password" 
+                placeholder="Confirm new password"
+                value={profile.confirmPassword}
+                onChange={(e) => handleChange('confirmPassword', e.target.value)}
+                className="profile-field-input"
+              />
             </div>
           </div>
-        )}
+        </div>
 
-        {/* Footer Actions Bar */}
-        <div className="profile-form-footer">
-          <button type="submit" className="btn-save-profile">
-            <Save size={16} /> Save Profile Changes
+        {/* Card Footer Actions */}
+        <div className="profile-card-footer">
+          <button 
+            type="button" 
+            className="btn-cancel" 
+            onClick={handleCancel}
+          >
+            <X size={14} /> Cancel
+          </button>
+          <button type="submit" className="btn-save-changes">
+            <Save size={14} /> Save Changes
           </button>
         </div>
+
       </form>
     </div>
   );
 }
+
+

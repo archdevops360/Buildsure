@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { CheckSquare, Plus, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
 
-export default function ProjectMilestones({ projects }) {
+export default function ProjectMilestones({ user = { role: 'employee', name: 'Amit Deshmukh' }, projects = [] }) {
+  const isSiteIncharge = user?.role === 'employee';
+
   const [milestones, setMilestones] = useState([
     { id: 'MS-101', project: 'Skyline Tower Site', phase: 'Foundation & Footing RCC', targetDate: 'Jan 30, 2026', progress: 100, status: 'Completed' },
     { id: 'MS-102', project: 'Skyline Tower Site', phase: 'Superstructure Slab (Floors 1-5)', targetDate: 'Mar 15, 2026', progress: 75, status: 'In Progress' },
@@ -44,74 +46,120 @@ export default function ProjectMilestones({ projects }) {
       <div className="breadcrumb-group">
         <span className="breadcrumb-muted">Project Tracking</span>
         <span className="breadcrumb-sep">/</span>
-        <span className="breadcrumb-active">Milestone Tracking</span>
+        <span className="breadcrumb-active">Project Milestones</span>
       </div>
 
       <div className="hr-header-bar">
-        <h1 className="page-title">Site Milestone Schedule & Engineering Progress</h1>
-        <button className="btn-primary" onClick={() => setShowModal(true)}>
-          <Plus size={18} />
-          <span>Add Project Milestone</span>
-        </button>
+        {!isSiteIncharge && (
+          <button className="btn-primary" onClick={() => setShowModal(true)}>
+            <Plus size={18} />
+            <span>Add Project Milestone</span>
+          </button>
+        )}
       </div>
 
-      <div className="directory-container">
-        <div className="directory-header">
-          <h2>Construction Phase Milestones</h2>
-        </div>
+      {(() => {
+        // Group milestones by project
+        const projectGroups = {};
+        milestones.forEach((ms) => {
+          if (!projectGroups[ms.project]) projectGroups[ms.project] = [];
+          projectGroups[ms.project].push(ms);
+        });
 
-        <div className="table-responsive">
-          <table className="custom-table">
-            <thead>
-              <tr>
-                <th>MILESTONE ID</th>
-                <th>PROJECT SITE</th>
-                <th>ENGINEERING PHASE</th>
-                <th>TARGET DEADLINE</th>
-                <th style={{ minWidth: '140px' }}>PROGRESS</th>
-                <th>STATUS</th>
-                <th style={{ textAlign: 'center' }}>ACTION</th>
-              </tr>
-            </thead>
-            <tbody>
-              {milestones.map((ms) => (
-                <tr key={ms.id}>
-                  <td className="emp-id-cell">{ms.id}</td>
-                  <td className="emp-name-cell">{ms.project}</td>
-                  <td>{ms.phase}</td>
-                  <td className="text-muted">{ms.targetDate}</td>
-                  <td>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: '700' }}>{ms.progress}%</span>
-                      <div style={{ height: '6px', width: '100%', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${ms.progress}%`, backgroundColor: ms.progress === 100 ? '#16A34A' : '#00A389' }}></div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`status-pill ${
-                      ms.status === 'Completed' ? 'status-active' :
-                      ms.status === 'Delayed' ? 'status-leave' : 'status-probation'
-                    }`}>
-                      {ms.status}
+        const projectColors = ['#00A389', '#6366F1', '#D97706', '#DC2626', '#0891B2', '#7C3AED'];
+
+        return Object.entries(projectGroups).map(([projectName, projectMilestones], idx) => {
+          const accentColor = projectColors[idx % projectColors.length];
+          const completedCount = projectMilestones.filter(m => m.status === 'Completed').length;
+          const totalCount = projectMilestones.length;
+          const overallProgress = Math.round(projectMilestones.reduce((sum, m) => sum + m.progress, 0) / totalCount);
+
+          return (
+            <div className="directory-container" key={projectName} style={{ marginBottom: '24px' }}>
+              <div className="directory-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{
+                    width: '40px', height: '40px', borderRadius: '12px',
+                    backgroundColor: `${accentColor}15`, color: accentColor,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                  }}>
+                    <CheckSquare size={20} />
+                  </div>
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>{projectName}</h2>
+                    <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '500' }}>
+                      {completedCount} of {totalCount} milestones completed • Overall Progress: {overallProgress}%
                     </span>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', justifyContent: 'center' }}>
-                      <button 
-                        className={`btn-action ${ms.status === 'Completed' ? 'reject' : 'approve'}`}
-                        onClick={() => handleToggleComplete(ms.id)}
-                      >
-                        {ms.status === 'Completed' ? 'Reopen' : 'Mark Complete'}
-                      </button>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div style={{ width: '120px' }}>
+                    <div style={{ height: '7px', width: '100%', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${overallProgress}%`, backgroundColor: accentColor, borderRadius: '999px', transition: 'width 0.5s ease' }}></div>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  </div>
+                  <span style={{
+                    fontSize: '12px', fontWeight: '800', color: accentColor,
+                    backgroundColor: `${accentColor}12`, padding: '4px 10px', borderRadius: '8px'
+                  }}>
+                    {overallProgress}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="table-responsive">
+                <table className="custom-table">
+                  <thead>
+                    <tr>
+                      <th>MILESTONE ID</th>
+                      <th>ENGINEERING PHASE</th>
+                      <th>TARGET DEADLINE</th>
+                      <th style={{ minWidth: '140px' }}>PROGRESS</th>
+                      <th>STATUS</th>
+                      <th style={{ textAlign: 'center' }}>ACTION</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projectMilestones.map((ms) => (
+                      <tr key={ms.id}>
+                        <td className="emp-id-cell">{ms.id}</td>
+                        <td style={{ fontWeight: '700', color: '#334155' }}>{ms.phase}</td>
+                        <td className="text-muted">{ms.targetDate}</td>
+                        <td>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: '700' }}>{ms.progress}%</span>
+                            <div style={{ height: '6px', width: '100%', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                              <div style={{ height: '100%', width: `${ms.progress}%`, backgroundColor: ms.progress === 100 ? '#16A34A' : accentColor, transition: 'width 0.4s ease' }}></div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span className={`status-pill ${
+                            ms.status === 'Completed' ? 'status-active' :
+                            ms.status === 'Delayed' ? 'status-leave' : 'status-probation'
+                          }`}>
+                            {ms.status}
+                          </span>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <button 
+                              className={`btn-action ${ms.status === 'Completed' ? 'reject' : 'approve'}`}
+                              onClick={() => handleToggleComplete(ms.id)}
+                            >
+                              {ms.status === 'Completed' ? 'Reopen' : 'Mark Complete'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        });
+      })()}
 
       {/* Add Milestone Modal */}
       {showModal && (
